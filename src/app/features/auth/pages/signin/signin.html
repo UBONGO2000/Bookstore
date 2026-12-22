@@ -4,4 +4,7 @@
     <p>Access your Bookstore account</p>
   </div>
   <app-signin-form (signinComplete)="handleSigninComplete($event)"></app-signin-form>
+  @if (authMessage()) {
+    <p class="auth-feedback" role="status">{{ authMessage() }}</p>
+  }
 </div>

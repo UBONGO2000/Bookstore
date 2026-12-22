@@ -1,10 +1,9 @@
-import { Component, input, output, signal } from '@angular/core';
-import { Book } from '../../../../shared/models/book';
+import { Component, input, output } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { CurrencyPipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
-
+import { Book } from '../../../../shared/models/book';
 
 @Component({
   imports: [CurrencyPipe, MatTableModule, MatIconModule, MatButtonModule],
@@ -13,21 +12,17 @@ import { MatTableModule } from '@angular/material/table';
   templateUrl: './book-list.html',
 })
 export class BookList {
+  books = input<Book[]>([]);
+  edit = output<Book>();
+  remove = output<Book>();
 
- books = input<Book[]>([]);
-  book = output<Book>();
+  readonly columns: string[] = ['title', 'authorName', 'genre', 'price', 'published', 'actions'];
 
-  columns: string[] = ['title', 'authorName', 'genre', 'price', 'published', 'actions'];
-
-  selectBook(book: Book) {
-    this.book.emit(book);
+  editBook(book: Book): void {
+    this.edit.emit(book);
   }
 
-  editBook(book: Book) {
-    console.log('Edit book:', book);
-  }
-
-  deleteBook(book: Book) {
-    console.log('Delete book:', book);
+  deleteBook(book: Book): void {
+    this.remove.emit(book);
   }
 }

@@ -1,17 +1,27 @@
 <header>
-    <mat-toolbar color="primary">
-        <button matIconButton class="menu-icon"
-        aria-label="Icon-button with menu icon">
-
-            <mat-icon class="white-icon">menu</mat-icon>
-
-        </button>
-
-        <span>Bookstore</span>
-        <span class="spacer"></span>
-        <button matIconButton class="favorite-icon"
-        aria-label="Icon-button with heart icon" color="accent">
-            <mat-icon>favorite</mat-icon>
-        </button>
-    </mat-toolbar>
+  <mat-toolbar color="primary">
+    <a class="brand" routerLink="/books">Bookstore</a>
+    <span class="spacer"></span>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a mat-button routerLink="/books" routerLinkActive="active-link" ariaCurrentWhenActive="page">
+        Books
+      </a>
+      <a
+        mat-button
+        routerLink="/auth/signin"
+        routerLinkActive="active-link"
+        ariaCurrentWhenActive="page"
+      >
+        Sign in
+      </a>
+      <a
+        mat-button
+        routerLink="/auth/signup"
+        routerLinkActive="active-link"
+        ariaCurrentWhenActive="page"
+      >
+        Sign up
+      </a>
+    </nav>
+  </mat-toolbar>
 </header>

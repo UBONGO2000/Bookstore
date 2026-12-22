@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { BookList } from '../../components/book-list/book-list';
-import { Book } from '../../../../shared/models/book';
-import { MatIconModule } from '@angular/material/icon';
-import { BookForm } from '../../components/book-form/book-form';
-import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-
+import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { BookStore } from '../../../../core/services/book-store';
+import { Book } from '../../../../shared/models/book';
+import { BookDialogResult, BookForm } from '../../components/book-form/book-form';
+import { BookList } from '../../components/book-list/book-list';
 
 @Component({
   imports: [BookList, MatButtonModule, MatIconModule],
@@ -14,80 +14,41 @@ import { MatButtonModule } from '@angular/material/button';
   templateUrl: './list.html',
 })
 export class List {
+  private readonly dialog = inject(MatDialog);
+  private readonly bookStore = inject(BookStore);
 
- private dialog = inject(MatDialog);
+  readonly books = this.bookStore.books;
 
-  books: Book[] = [
-    {
-      title: 'Clean Code',
-      authorName: 'Robert C. Martin',
-      genre: 'Software Engineering',
-      price: 29.99,
-      published: '2008-08-01',
-      isbn: '978-0132350884',
-    },
-    {
-      title: 'Sapiens: A Brief History of Humankind',
-      authorName: 'Yuval Noah Harari',
-      genre: 'History',
-      price: 18.99,
-      published: '2011-01-01',
-      isbn: '978-0062316097',
-    },
-    {
-      title: 'The Great Gatsby',
-      authorName: 'F. Scott Fitzgerald',
-      genre: 'Classic Fiction',
-      price: 12.49,
-      published: '1925-04-10',
-      isbn: '978-0743273565',
-    },
-    {
-      title: 'Thinking, Fast and Slow',
-      authorName: 'Daniel Kahneman',
-      genre: 'Psychology',
-      price: 16.99,
-      published: '2011-10-25',
-      isbn: '978-0374533557',
-    },
-  ];
-
-  headers: { headerName: string; fieldName: keyof Book }[] = [
-    { headerName: 'Title', fieldName: 'title' },
-    { headerName: 'Author', fieldName: 'authorName' },
-    { headerName: 'Genre', fieldName: 'genre' },
-    { headerName: 'Price', fieldName: 'price' },
-    { headerName: 'Published', fieldName: 'published' },
-  ];
-
-  openCreateDialog() {
-    const dialogRef = this.dialog.open(BookForm, {
+  openCreateDialog(): void {
+    const dialogRef = this.dialog.open<BookForm, null, BookDialogResult>(BookForm, {
       width: '600px',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
     });
 
     dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        console.log('Book created:', result);
-        // this will call BookStore.addBook()
+      if (result && !result.id) {
+        this.bookStore.addBook(result);
       }
     });
   }
 
-  openEditDialog(book: Book) {
-    const dialogRef = this.dialog.open(BookForm, {
+  openEditDialog(book: Book): void {
+    const dialogRef = this.dialog.open<BookForm, Book, BookDialogResult>(BookForm, {
       width: '600px',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
       data: book,
     });
 
     dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        console.log('Book updated:', result);
-        // this will call BookStore.updateBook()
+      if (result?.id) {
+        this.bookStore.updateBook({ ...result, id: result.id });
       }
     });
   }
 
-  selectBook(book: Book): void {
-    // handle selection logic
+  deleteBook(book: Book): void {
+    this.bookStore.deleteBook(book.id);
   }
 }

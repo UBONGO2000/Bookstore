@@ -6,17 +6,17 @@ describe('BookList', () => {
   let component: BookList;
   let fixture: ComponentFixture<BookList>;
 
-
-  const mockBooks: Book[]=[
+  const mockBooks: Book[] = [
     {
+      id: 'clean-code',
       title: 'Clean Code',
       authorName: 'Robert C. Martin',
       genre: 'Software Engineering',
       price: 29.99,
       published: '2008-08-01',
-      isbn: '978-0132350884',
-    }
-  ]
+      isbn: '9780132350884',
+    },
+  ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -27,37 +27,46 @@ describe('BookList', () => {
     component = fixture.componentInstance;
   });
 
-
-
-  // Test cas 1 : creation du composant
-  // verification que les composant peuvent etre instancié sans erreurs
-
   it('should create', async () => {
     await fixture.whenStable();
     expect(component).toBeTruthy();
   });
 
-
-  // Test cas 2 : basic input
-
-  it("Should accept books input", async()=>{
+  it('should accept books input', async () => {
     fixture.componentRef.setInput('books', mockBooks);
     await fixture.whenStable();
     expect(component.books()).toEqual(mockBooks);
+  });
 
-  })
+  it('should emit the book to edit', () => {
+    let emitted: Book | undefined;
+    component.edit.subscribe((book) => (emitted = book));
 
+    component.editBook(mockBooks[0]);
 
-  // Test cas 3 : Output event Emission
-  it("should emit the selected book", async () => {
-    let emittedBook: Book |undefined;
-    component.book.subscribe((book) => (emittedBook = book));
-    component.selectBook(mockBooks[0]);
+    expect(emitted).toEqual(mockBooks[0]);
+  });
+
+  it('should emit the book to remove', () => {
+    let emitted: Book | undefined;
+    component.remove.subscribe((book) => (emitted = book));
+
+    component.deleteBook(mockBooks[0]);
+
+    expect(emitted).toEqual(mockBooks[0]);
+  });
+
+  it('should give accessible names to row action buttons', async () => {
+    fixture.componentRef.setInput('books', mockBooks);
+    fixture.detectChanges();
     await fixture.whenStable();
-    expect(emittedBook).toEqual(mockBooks[0]);
-  })
 
-
-
-
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    );
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Edit Clean Code',
+      'Delete Clean Code',
+    ]);
+  });
 });

@@ -23,8 +23,7 @@ import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/materia
   templateUrl: './author-form.html',
 })
 export class AuthorForm {
-
-   private fb = inject(FormBuilder);
+  private fb = inject(FormBuilder);
   private dialogRef = inject(MatDialogRef<AuthorForm>);
   private data: Author | null = inject(MAT_DIALOG_DATA, { optional: true }) ?? null;
 
@@ -83,5 +82,4 @@ export class AuthorForm {
       .replace(/^./, (s) => s.toUpperCase())
       .trim();
   }
-
 }

@@ -3,10 +3,12 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: 'signin',
+    title: 'Sign In — Bookstore',
     loadComponent: () => import('./pages/signin/signin').then((m) => m.Signin),
   },
   {
     path: 'signup',
+    title: 'Create Account — Bookstore',
     loadComponent: () => import('./pages/signup/signup').then((m) => m.Signup),
   },
   {

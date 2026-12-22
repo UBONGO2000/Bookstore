@@ -1,0 +1,23 @@
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  z-index: 1000;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  color: #1a237e;
+  font-weight: 500;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+.content {
+  display: block;
+  min-height: 60vh;
+}
+
+.content:focus {
+  outline: none;
+}

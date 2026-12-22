@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { SignupRequest } from '../../../../shared/models/auth';
 import { SignupForm } from '../../components/signup-form/signup-form';
 
@@ -9,10 +9,11 @@ import { SignupForm } from '../../components/signup-form/signup-form';
   templateUrl: './signup.html',
 })
 export class Signup {
+  readonly authMessage = signal('');
 
-  handleSignupComplete(signupData: SignupRequest) {
-    console.log('Signup data:', signupData);
+  handleSignupComplete(signupData: SignupRequest): void {
+    this.authMessage.set(
+      `Demo account created for ${signupData.email}. No backend is connected yet.`,
+    );
   }
-
-
 }

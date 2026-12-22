@@ -27,7 +27,6 @@ import { RouterLink } from '@angular/router';
   templateUrl: './signin-form.html',
 })
 export class SigninForm {
-
   private fb = inject(FormBuilder);
 
   signinComplete = output<SigninRequest>();

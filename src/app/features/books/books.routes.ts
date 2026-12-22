@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
-import { List } from './pages/list/list';
+
 export const routes: Routes = [
- {
-    path: '', component: List
- },
+  {
+    path: '',
+    title: 'Book Catalog — Bookstore',
+    loadComponent: () => import('./pages/list/list').then((m) => m.List),
+  },
 ];

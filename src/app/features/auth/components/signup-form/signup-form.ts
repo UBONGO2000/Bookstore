@@ -9,13 +9,16 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 
 import { SignupRequest } from '../../../../shared/models/auth';
-import { noNumbersValidator, passwordMatchValidator } from '../../../../shared/validators/custom-validators';
+import {
+  noNumbersValidator,
+  passwordMatchValidator,
+} from '../../../../shared/validators/custom-validators';
 import { map } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
 @Component({
   imports: [
-     ReactiveFormsModule,
+    ReactiveFormsModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -29,7 +32,6 @@ import { RouterLink } from '@angular/router';
   templateUrl: './signup-form.html',
 })
 export class SignupForm {
-
   private fb = inject(FormBuilder);
 
   signupComplete = output<SignupRequest>();
@@ -125,5 +127,4 @@ export class SignupForm {
       .replace(/^./, (s) => s.toUpperCase())
       .trim();
   }
-
 }

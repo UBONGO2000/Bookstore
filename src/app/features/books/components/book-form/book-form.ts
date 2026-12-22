@@ -1,25 +1,25 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatNativeDateModule, provideNativeDateAdapter } from '@angular/material/core';
-
-import { Book } from '../../../../shared/models/book';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
 import { MatSelectModule } from '@angular/material/select';
 
+import { Book } from '../../../../shared/models/book';
 
+export type BookFormValue = Omit<Book, 'id'>;
+export type BookDialogResult = BookFormValue & { id?: string };
 
-type BookDialogData = Book & { id?: string };
-
-const ISBN_PATTERN = /^(?:\d{9}[\dXx]|\d{13})$/;
+const ISBN_PATTERN = /^(?:(?:\d[-\s]?){9}[\dXx]|(?:\d[-\s]?){13})$/;
 const URL_PATTERN = /^https?:\/\/.+\..+/;
+
 export const BOOK_GENRES = [
   'Fiction',
+  'Classic Fiction',
   'Non-Fiction',
   'Science Fiction',
   'Fantasy',
@@ -31,14 +31,31 @@ export const BOOK_GENRES = [
   'History',
   'Science',
   'Technology',
+  'Software Engineering',
+  'Psychology',
   'Self-Help',
   'Children',
   'Other',
 ];
 
+function parseDateOnly(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+function formatDateOnly(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [provideNativeDateAdapter()],
   imports: [
     ReactiveFormsModule,
     MatDialogModule,
@@ -52,12 +69,10 @@ export const BOOK_GENRES = [
   templateUrl: './book-form.html',
   styleUrl: './book-form.scss',
 })
-
-
 export class BookForm {
- private fb = inject(FormBuilder);
-  private dialogRef = inject(MatDialogRef<BookForm>);
-  private data: BookDialogData | null = inject(MAT_DIALOG_DATA, { optional: true }) ?? null;
+  private readonly fb = inject(FormBuilder);
+  private readonly dialogRef = inject(MatDialogRef<BookForm, BookDialogResult>);
+  private readonly data: Book | null = inject(MAT_DIALOG_DATA, { optional: true }) ?? null;
 
   readonly genres = BOOK_GENRES;
 
@@ -90,7 +105,7 @@ export class BookForm {
         authorName: this.data.authorName,
         price: this.data.price,
         genre: this.data.genre,
-        published: this.data.published ? new Date(this.data.published) : null,
+        published: parseDateOnly(this.data.published),
         description: this.data.description ?? '',
         pageCount: this.data.pageCount ?? null,
         coverImageUrl: this.data.coverImageUrl ?? '',
@@ -116,29 +131,26 @@ export class BookForm {
   }
 
   onSubmit(): void {
-    if (this.bookForm.valid) {
-      const formValue = this.bookForm.getRawValue();
-      const publishedStr = formValue.published
-        ? (formValue.published as Date).toISOString().split('T')[0]
-        : '';
+    if (!this.bookForm.valid) return;
 
-      const bookData: Book = {
-        title: formValue.title,
-        isbn: formValue.isbn,
-        authorName: formValue.authorName,
-        price: formValue.price,
-        genre: formValue.genre,
-        published: publishedStr,
-        ...(formValue.description ? { description: formValue.description } : {}),
-        ...(formValue.pageCount != null ? { pageCount: formValue.pageCount } : {}),
-        ...(formValue.coverImageUrl ? { coverImageUrl: formValue.coverImageUrl } : {}),
-      };
+    const formValue = this.bookForm.getRawValue();
+    const published = formValue.published ? formatDateOnly(formValue.published) : '';
+    const bookData: BookFormValue = {
+      title: formValue.title.trim(),
+      isbn: formValue.isbn.replace(/[-\s]/g, '').toUpperCase(),
+      authorName: formValue.authorName.trim(),
+      price: formValue.price,
+      genre: formValue.genre,
+      published,
+      ...(formValue.description.trim() ? { description: formValue.description.trim() } : {}),
+      ...(formValue.pageCount != null ? { pageCount: formValue.pageCount } : {}),
+      ...(formValue.coverImageUrl.trim() ? { coverImageUrl: formValue.coverImageUrl.trim() } : {}),
+    };
 
-      if (this.isEditMode) {
-        this.dialogRef.close({ id: this.data!.id, ...bookData });
-      } else {
-        this.dialogRef.close(bookData);
-      }
+    if (this.isEditMode) {
+      this.dialogRef.close({ ...bookData, id: this.data!.id });
+    } else {
+      this.dialogRef.close(bookData);
     }
   }
 
