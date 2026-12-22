@@ -1,4 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,9 +16,22 @@ import { BookList } from '../../components/book-list/book-list';
 })
 export class List {
   private readonly dialog = inject(MatDialog);
-  private readonly bookStore = inject(BookStore);
+  private readonly platformId = inject(PLATFORM_ID);
+  readonly bookStore = inject(BookStore);
 
   readonly books = this.bookStore.books;
+  readonly loading = this.bookStore.loading;
+  readonly error = this.bookStore.error;
+
+  constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      void this.bookStore.loadBooks();
+    }
+  }
+
+  reload(): void {
+    void this.bookStore.loadBooks();
+  }
 
   openCreateDialog(): void {
     const dialogRef = this.dialog.open<BookForm, null, BookDialogResult>(BookForm, {
@@ -28,7 +42,7 @@ export class List {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result && !result.id) {
-        this.bookStore.addBook(result);
+        void this.bookStore.addBook(result).catch(() => undefined);
       }
     });
   }
@@ -43,12 +57,12 @@ export class List {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.id) {
-        this.bookStore.updateBook({ ...result, id: result.id });
+        void this.bookStore.updateBook({ ...result, id: result.id }).catch(() => undefined);
       }
     });
   }
 
   deleteBook(book: Book): void {
-    this.bookStore.deleteBook(book.id);
+    void this.bookStore.deleteBook(book.id).catch(() => undefined);
   }
 }

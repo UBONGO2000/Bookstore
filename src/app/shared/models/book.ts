@@ -6,7 +6,9 @@ export interface Book {
   price: number;
   published: string;
   isbn: string;
-  description?: string;
-  pageCount?: number;
-  coverImageUrl?: string;
+  description?: string | null;
+  pageCount?: number | null;
+  coverImageUrl?: string | null;
 }
+
+export type BookInput = Omit<Book, 'id'>;

@@ -9,7 +9,13 @@
     "test": "ng test",
     "test:run": "ng test --watch=false",
     "test:ui": "ng test --ui",
-    "serve:ssr:Bookstore": "node dist/Bookstore/server/server.mjs"
+    "serve:ssr:Bookstore": "node dist/Bookstore/server/server.mjs",
+    "api:dev": "npm --prefix backend run dev",
+    "api:build": "npm --prefix backend run build",
+    "api:test": "npm --prefix backend test",
+    "api:typecheck": "npm --prefix backend run typecheck",
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\" \"*.json\" \"backend/src/**/*.{ts,tsx}\" \"backend/tests/**/*.ts\" \"backend/*.{json,ts}\" \".github/workflows/*.yml\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"*.json\" \"backend/src/**/*.{ts,tsx}\" \"backend/tests/**/*.ts\" \"backend/*.{json,ts}\" \".github/workflows/*.yml\""
   },
   "private": true,
   "packageManager": "npm@12.2.0",

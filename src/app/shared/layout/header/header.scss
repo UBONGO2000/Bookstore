@@ -24,6 +24,14 @@
   background: rgb(255 255 255 / 18%);
 }
 
+.user-email {
+  max-width: 180px;
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 600px) {
   .brand {
     font-size: 1.05rem;
@@ -36,5 +44,9 @@
   .nav-links a {
     min-width: 0;
     padding: 0 0.5rem;
+  }
+
+  .user-email {
+    display: none;
   }
 }

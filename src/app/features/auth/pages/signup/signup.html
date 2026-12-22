@@ -4,6 +4,12 @@
     <p>Join thousands of readers in the Bookstore community</p>
   </div>
   <app-signup-form (signupComplete)="handleSignupComplete($event)" />
+  @if (loading()) {
+    <p class="auth-feedback auth-pending" role="status">Creating your account…</p>
+  }
+  @if (error()) {
+    <p class="auth-feedback auth-error" role="alert">{{ error() }}</p>
+  }
   @if (authMessage()) {
     <p class="auth-feedback" role="status">{{ authMessage() }}</p>
   }

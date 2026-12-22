@@ -1,59 +1,89 @@
 # Bookstore
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.3.
+Application de catalogue de livres avec :
 
-## Development server
+- **Frontend** : Angular 22 (standalone, signals, Angular Material, SSR/prerender, Vitest).
+- **Backend** : Next.js 16 (App Router, route handlers REST, Zod, SQLite via `node:sqlite`, sessions cookie `HttpOnly`).
 
-To start a local development server, run:
+## Démarrage local
 
-```bash
-ng serve
-```
+Prérequis : Node.js 22+ et npm.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### 1. Backend Next.js
 
 ```bash
-ng generate component component-name
+cd backend
+cp .env.example .env.local
+npm install
+npm run dev
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+L'API démarre sur `http://localhost:3000` avec une base SQLite locale (`backend/data/bookstore.db`) et 4 livres de démonstration.
+
+### 2. Frontend Angular
+
+Dans un autre terminal, depuis la racine :
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+Le front démarre sur `http://localhost:4200` et redirige `/api` vers le backend Next.js via `proxy.conf.json`.
 
-To build the project run:
+## Scripts utiles
 
-```bash
-ng build
+| Commande | Rôle |
+|---|---|
+| `npm start` | Serveur de développement Angular |
+| `npm run build` | Build production Angular |
+| `npm run test:run` | Tests unitaires Angular |
+| `npm run serve:ssr:Bookstore` | Serveur SSR Express après build |
+| `npm run api:dev` | Backend Next.js en développement |
+| `npm run api:test` | Tests du backend |
+| `npm run api:typecheck` | Typecheck du backend |
+| `npm run api:build` | Build production du backend |
+| `npm run format:check` | Vérification Prettier (front + back) |
+
+## Architecture
+
+```text
+Bookstore/
+├── src/                  # Application Angular
+│   └── app/
+│       ├── core/         # BookStore, Authentication, config API
+│       ├── features/     # books, auth, not-found
+│       └── shared/       # modèles, layout, validators
+├── backend/              # API Next.js
+│   ├── src/app/api/      # route handlers REST
+│   ├── src/lib/          # db SQLite, auth, validation Zod, http
+│   └── tests/            # tests Vitest des routes
+├── proxy.conf.json       # proxy Angular /api -> localhost:3000
+└── docs/                 # plan projet et archives
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+### Flux principaux
 
-## Running unit tests
+- **Livres** : Angular `BookStore` → `GET/POST/PATCH/DELETE /api/books` → SQLite.
+- **Auth** : formulaires Angular → `POST /api/auth/signup|signin|signout` et `GET /api/auth/me` → cookie de session `HttpOnly`.
+- **404 / titres** : route wildcard Angular et `title` par route.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Sécurité
 
-```bash
-ng test
-```
+- Mots de passe hashés avec `scrypt` + sel.
+- Sessions stockées hashées, cookie `HttpOnly` (voir `backend/src/lib/auth.ts`).
+- Validation Zod côté API, CORS restreint aux origines configurées.
+- Aucun secret commité ; utiliser `backend/.env.local`.
 
-## Running end-to-end tests
+## Limites actuelles
 
-For end-to-end (e2e) testing, run:
+- SQLite local (`node:sqlite`) ne convient pas à un déploiement serverless persistant : prévoir PostgreSQL/Turso pour la production.
+- Pas encore de rate limiting, vérification d'email ni réinitialisation de mot de passe.
+- L'interface est en anglais et les prix en USD.
+- Le budget de bundle Angular initial reste au-dessus de 500 kB (avertissement de build).
 
-```bash
-ng e2e
-```
+## Documentation
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `backend/README.md` : API, endpoints, variables d'environnement.
+- `AUDIT.md` : audit détaillé et dette technique restante.
+- `docs/PLAN-PROJET.md` : vision alternative « Ma Biblio » (Open Library), non implémentée.

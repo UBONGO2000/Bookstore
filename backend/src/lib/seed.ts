@@ -1,0 +1,38 @@
+export const SEED_BOOKS = [
+  {
+    id: 'clean-code',
+    title: 'Clean Code',
+    authorName: 'Robert C. Martin',
+    genre: 'Software Engineering',
+    price: 29.99,
+    published: '2008-08-01',
+    isbn: '9780132350884',
+  },
+  {
+    id: 'sapiens',
+    title: 'Sapiens: A Brief History of Humankind',
+    authorName: 'Yuval Noah Harari',
+    genre: 'History',
+    price: 18.99,
+    published: '2011-01-01',
+    isbn: '9780062316097',
+  },
+  {
+    id: 'the-great-gatsby',
+    title: 'The Great Gatsby',
+    authorName: 'F. Scott Fitzgerald',
+    genre: 'Classic Fiction',
+    price: 12.49,
+    published: '1925-04-10',
+    isbn: '9780743273565',
+  },
+  {
+    id: 'thinking-fast-and-slow',
+    title: 'Thinking, Fast and Slow',
+    authorName: 'Daniel Kahneman',
+    genre: 'Psychology',
+    price: 16.99,
+    published: '2011-10-25',
+    isbn: '9780374533557',
+  },
+] as const;

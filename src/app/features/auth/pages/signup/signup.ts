@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { SignupRequest } from '../../../../shared/models/auth';
 import { SignupForm } from '../../components/signup-form/signup-form';
+import { Authentication } from '../../../../core/services/authentication';
 
 @Component({
   imports: [SignupForm],
@@ -9,11 +10,21 @@ import { SignupForm } from '../../components/signup-form/signup-form';
   templateUrl: './signup.html',
 })
 export class Signup {
-  readonly authMessage = signal('');
+  private readonly authentication = inject(Authentication);
 
-  handleSignupComplete(signupData: SignupRequest): void {
-    this.authMessage.set(
-      `Demo account created for ${signupData.email}. No backend is connected yet.`,
-    );
+  readonly authMessage = signal('');
+  readonly loading = this.authentication.loading;
+  readonly error = this.authentication.error;
+
+  async handleSignupComplete(signupData: SignupRequest): Promise<void> {
+    this.authentication.clearError();
+    this.authMessage.set('');
+
+    try {
+      const user = await this.authentication.signup(signupData);
+      this.authMessage.set(`Account created for ${user.email}. You are now signed in.`);
+    } catch {
+      // The error message is exposed by the Authentication service.
+    }
   }
 }

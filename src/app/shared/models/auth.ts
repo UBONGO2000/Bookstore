@@ -26,3 +26,16 @@ export interface UserProfile {
   zipCode?: string;
   country?: string;
 }
+
+export interface AuthenticatedUser extends UserProfile {
+  id: string;
+  email: string;
+  createdAt?: string;
+}
+
+export interface Author {
+  id?: number;
+  name: string;
+  nationality: string;
+  books?: string[];
+}

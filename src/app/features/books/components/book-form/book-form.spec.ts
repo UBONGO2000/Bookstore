@@ -64,6 +64,9 @@ describe('BookForm', () => {
       price: 12.5,
       genre: 'Fiction',
       published: '2020-01-15',
+      description: null,
+      pageCount: null,
+      coverImageUrl: null,
     });
   });
 

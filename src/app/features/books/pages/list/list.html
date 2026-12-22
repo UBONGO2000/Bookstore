@@ -6,4 +6,13 @@
   </button>
 </div>
 
-<app-book-list [books]="books()" (edit)="openEditDialog($event)" (remove)="deleteBook($event)" />
+@if (loading()) {
+  <p class="catalog-status" role="status">Loading books…</p>
+} @else if (error()) {
+  <div class="catalog-error" role="alert">
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+  </div>
+} @else {
+  <app-book-list [books]="books()" (edit)="openEditDialog($event)" (remove)="deleteBook($event)" />
+}

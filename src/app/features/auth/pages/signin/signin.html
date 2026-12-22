@@ -4,6 +4,12 @@
     <p>Access your Bookstore account</p>
   </div>
   <app-signin-form (signinComplete)="handleSigninComplete($event)"></app-signin-form>
+  @if (loading()) {
+    <p class="auth-feedback auth-pending" role="status">Signing in…</p>
+  }
+  @if (error()) {
+    <p class="auth-feedback auth-error" role="alert">{{ error() }}</p>
+  }
   @if (authMessage()) {
     <p class="auth-feedback" role="status">{{ authMessage() }}</p>
   }

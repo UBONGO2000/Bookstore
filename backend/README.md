@@ -1,0 +1,91 @@
+# Bookstore API — Next.js
+
+Backend REST de l'application Angular **Bookstore**, construit avec **Next.js 16 (App Router)**, TypeScript, Zod et SQLite via `node:sqlite`.
+
+## Démarrage
+
+```bash
+cd backend
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+L'API écoute sur `http://localhost:3000`. Le front Angular (`npm start`) redirige `/api` vers cette adresse grâce à `proxy.conf.json`.
+
+## Scripts
+
+```bash
+npm run dev         # serveur de développement (port 3000)
+npm run build       # build de production Next.js
+npm run start       # serveur de production
+npm run typecheck   # tsc --noEmit
+npm test            # tests Vitest des route handlers
+npm run test:watch
+```
+
+## Variables d'environnement
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `DATABASE_PATH` | `./data/bookstore.db` | Fichier SQLite |
+| `CORS_ORIGINS` | `http://localhost:4200` | Origines autorisées, séparées par des virgules |
+| `COOKIE_SAME_SITE` | `lax` | `none` pour des cookies cross-site (HTTPS obligatoire) |
+
+## Endpoints
+
+### Livres
+
+| Méthode | Route | Description |
+|---|---|---|
+| `GET` | `/api/books` | Liste tous les livres |
+| `POST` | `/api/books` | Crée un livre |
+| `GET` | `/api/books/:id` | Détail d'un livre |
+| `PATCH` | `/api/books/:id` | Mise à jour partielle |
+| `DELETE` | `/api/books/:id` | Supprime un livre |
+
+Les champs `description`, `pageCount` et `coverImageUrl` acceptent `null` pour être effacés. L'ISBN est normalisé (sans tirets ni espaces) et unique. Les dates utilisent le format `YYYY-MM-DD`.
+
+### Authentification
+
+| Méthode | Route | Description |
+|---|---|---|
+| `POST` | `/api/auth/signup` | Crée un compte et ouvre une session |
+| `POST` | `/api/auth/signin` | Connexion, crée une session |
+| `POST` | `/api/auth/signout` | Ferme la session |
+| `GET` | `/api/auth/me` | Utilisateur courant |
+
+Les mots de passe sont hashés avec `scrypt` + sel aléatoire. Les sessions sont stockées en base et portées par un cookie `HttpOnly`, `SameSite=Lax` (configurable), `Secure` en production. Le token de session est stocké hashé en SHA-256.
+
+### Santé
+
+`GET /api/health` → `{ "status": "ok", "service": "bookstore-api" }`
+
+## Format des réponses
+
+Succès :
+
+```json
+{ "books": [] }
+{ "book": {} }
+{ "user": {} }
+```
+
+Erreur :
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid request body.",
+    "details": { "issues": [] }
+  }
+}
+```
+
+## Limites connues
+
+- `node:sqlite` est expérimental dans Node 22 et le fichier SQLite local n'est pas persistant sur un hébergement serverless (Vercel). Pour la production, prévoir PostgreSQL (Neon/Supabase) ou Turso avec Prisma/Drizzle.
+- Aucun email de vérification ni réinitialisation de mot de passe.
+- Pas encore de rate limiting sur les routes d'authentification.
+- La suppression d'un compte n'est pas exposée.

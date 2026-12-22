@@ -135,6 +135,8 @@ export class BookForm {
 
     const formValue = this.bookForm.getRawValue();
     const published = formValue.published ? formatDateOnly(formValue.published) : '';
+    const description = formValue.description.trim();
+    const coverImageUrl = formValue.coverImageUrl.trim();
     const bookData: BookFormValue = {
       title: formValue.title.trim(),
       isbn: formValue.isbn.replace(/[-\s]/g, '').toUpperCase(),
@@ -142,9 +144,9 @@ export class BookForm {
       price: formValue.price,
       genre: formValue.genre,
       published,
-      ...(formValue.description.trim() ? { description: formValue.description.trim() } : {}),
-      ...(formValue.pageCount != null ? { pageCount: formValue.pageCount } : {}),
-      ...(formValue.coverImageUrl.trim() ? { coverImageUrl: formValue.coverImageUrl.trim() } : {}),
+      description: description || null,
+      pageCount: formValue.pageCount ?? null,
+      coverImageUrl: coverImageUrl || null,
     };
 
     if (this.isEditMode) {

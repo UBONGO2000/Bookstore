@@ -1,0 +1,9 @@
+dist
+.angular
+node_modules
+coverage
+backend/.next
+backend/node_modules
+backend/data
+backend/next-env.d.ts
+backend/tsconfig.tsbuildinfo
