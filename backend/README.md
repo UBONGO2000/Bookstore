@@ -38,16 +38,15 @@ En production sur Vercel, définir `TURSO_DATABASE_URL` et `TURSO_AUTH_TOKEN`. L
 
 ### Déploiement Vercel
 
-Le projet se déploie depuis le dossier `backend/` (Next.js est détecté automatiquement) :
+Le projet Vercel `bookstore-api` est relié au dépôt GitHub avec **Root Directory = `backend`** et le fichier `backend/vercel.json` (framework Next.js, build `npm run build`). Chaque push sur `master` déclenche un déploiement ; un redéploiement manuel peut être lancé depuis l’onglet **Deployments** du dashboard Vercel.
+
+Variables de production à définir dans **Settings → Environment Variables** :
 
 ```bash
-npx vercel login
-npx vercel link
 npx vercel env add TURSO_DATABASE_URL production
 npx vercel env add TURSO_AUTH_TOKEN production
 npx vercel env add CORS_ORIGINS production
 npx vercel env add COOKIE_SAME_SITE production
-npx vercel --prod
 ```
 
 Avec la configuration racine (`vercel.json`), le frontend proxifie `/api/:path*` vers ce backend : les cookies restent first-party et `COOKIE_SAME_SITE=lax` convient.

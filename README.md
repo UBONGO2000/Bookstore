@@ -244,22 +244,14 @@ L’application est déployée en deux projets Vercel reliés au dépôt GitHub 
 - **Frontend** : `vercel.json` désactive la détection de framework, lance `npm run build:vercel`, sert `dist/Bookstore/browser` et applique deux réécritures :
   - `/api/:path*` → `https://bookstore-api-eight-bice.vercel.app/api/:path*`
   - `/(.*)` → `/index.html` pour les routes SPA.
-- **Backend** : variables de production `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `CORS_ORIGINS=https://bookstore-web-pink.vercel.app`, `COOKIE_SAME_SITE=lax`.
+- **Backend** : Root Directory = `backend`, framework Next.js, `backend/vercel.json` force `npm run build` et `.next` (pour ne pas hériter du `vercel.json` Angular de la racine). Variables de production : `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `CORS_ORIGINS=https://bookstore-web-pink.vercel.app`, `COOKIE_SAME_SITE=lax`.
 - **Base** : schéma et seed initialisés automatiquement dans Turso au premier appel.
 
-### Redéployer manuellement
+### Redéploiement
 
-```bash
-# Backend
-cd backend
-npx vercel --prod
+Chaque push sur `master` déclenche automatiquement le CI GitHub Actions et les déploiements Vercel des deux projets. Pour relancer un déploiement sans nouveau commit, utiliser **Deployments → Redeploy** dans le dashboard Vercel du projet concerné.
 
-# Frontend (mettre à jour l’URL du backend dans vercel.json si elle change)
-cd ..
-npx vercel --prod
-```
-
-L’URL `https://bookstore-api-eight-bice.vercel.app` est l’alias de production stable du backend ; les déploiements suivants conservent cet alias.
+L’URL `https://bookstore-api-eight-bice.vercel.app` est l’alias de production stable du backend ; les déploiements suivants conservent cet alias. Si cet alias change, mettre à jour la destination `/api/:path*` dans `vercel.json` à la racine.
 
 ## Scripts utiles
 
