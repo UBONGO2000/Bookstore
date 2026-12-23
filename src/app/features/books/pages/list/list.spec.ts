@@ -2,7 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { Router, provideRouter } from '@angular/router';
 import { Subject } from 'rxjs';
+import { Authentication } from '../../../../core/services/authentication';
 import { BookStore } from '../../../../core/services/book-store';
 import { Book } from '../../../../shared/models/book';
 import { BookDialogResult } from '../../components/book-form/book-form';
@@ -25,12 +27,29 @@ const seedBooks: Book[] = [
   },
 ];
 
+const reader = {
+  id: 'user-1',
+  email: 'reader@example.com',
+  firstName: 'Jane',
+  lastName: 'Doe',
+};
+
 describe('List', () => {
   let component: List;
   let fixture: ComponentFixture<List>;
   let dialog: MatDialogStub;
   let store: BookStore;
   let http: HttpTestingController;
+  let router: Router;
+
+  async function signIn(): Promise<void> {
+    const authentication = TestBed.inject(Authentication);
+    const promise = authentication.restoreSession();
+    http.expectOne('/api/auth/me').flush({ user: reader });
+    await promise;
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
 
   beforeEach(async () => {
     dialog = new MatDialogStub();
@@ -38,6 +57,7 @@ describe('List', () => {
     await TestBed.configureTestingModule({
       imports: [List],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: MatDialog, useValue: dialog },
@@ -48,6 +68,8 @@ describe('List', () => {
     component = fixture.componentInstance;
     store = TestBed.inject(BookStore);
     http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     const loadRequest = http.expectOne('/api/books');
     loadRequest.flush({ books: seedBooks });
@@ -63,7 +85,43 @@ describe('List', () => {
     expect(store.books()).toEqual(seedBooks);
   });
 
+  it('should hide management controls and block creation when signed out', async () => {
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const addButton = Array.from(element.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Add New Book'),
+    );
+
+    expect(addButton).toBeUndefined();
+
+    const callout = element.querySelector('.auth-callout') as HTMLElement | null;
+    expect(callout?.querySelector('h2')?.textContent).toContain('Manage your catalog');
+    expect(callout?.textContent).toContain('add, edit, and delete books');
+
+    const calloutLinks = Array.from(callout?.querySelectorAll('a') ?? []) as HTMLAnchorElement[];
+    expect(calloutLinks.map((link) => link.getAttribute('href'))).toEqual([
+      '/auth/signin',
+      '/auth/signup',
+    ]);
+
+    component.openCreateDialog();
+    expect(dialog.open).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/auth/signin']);
+  });
+
+  it('should show the add button once signed in', async () => {
+    await signIn();
+    const element = fixture.nativeElement as HTMLElement;
+    const addButton = Array.from(element.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Add New Book'),
+    );
+
+    expect(addButton).toBeTruthy();
+    expect(element.querySelector('.auth-callout')).toBeNull();
+  });
+
   it('should add a book when the create dialog closes with a new book', async () => {
+    await signIn();
     component.openCreateDialog();
     expect(dialog.open).toHaveBeenCalledWith(
       expect.any(Function),
@@ -96,6 +154,7 @@ describe('List', () => {
   });
 
   it('should update a book when the edit dialog closes', async () => {
+    await signIn();
     const book = store.books()[0]!;
 
     component.openEditDialog(book);
@@ -116,6 +175,7 @@ describe('List', () => {
   });
 
   it('should delete a book', async () => {
+    await signIn();
     const book = store.books()[0]!;
 
     component.deleteBook(book);

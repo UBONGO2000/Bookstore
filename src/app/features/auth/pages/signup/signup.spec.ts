@@ -1,13 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { Signup } from './signup';
 
 describe('Signup', () => {
   let component: Signup;
   let fixture: ComponentFixture<Signup>;
   let http: HttpTestingController;
+  let router: Router;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -18,6 +19,8 @@ describe('Signup', () => {
     fixture = TestBed.createComponent(Signup);
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     await fixture.whenStable();
   });
 
@@ -63,6 +66,7 @@ describe('Signup', () => {
       'Account created for reader@example.com. You are now signed in.',
     );
     expect(component.error()).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/books']);
   });
 
   it('should display the API error when signup fails', async () => {
@@ -86,5 +90,6 @@ describe('Signup', () => {
     await promise;
 
     expect(component.error()).toBe('An account with this email already exists.');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 });

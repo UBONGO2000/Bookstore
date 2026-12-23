@@ -1,27 +1,121 @@
-.footer {
+:host {
+  display: block;
+  margin-top: auto;
+}
+
+.site-footer {
+  background: #1a237e;
+  color: #fff;
+}
+
+.footer-inner {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  min-height: 3rem;
-  height: auto;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
+  gap: 1.5rem 3rem;
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: 2rem 1rem 1.5rem;
 }
 
-.spacer {
-  flex: 1 1 auto;
+.footer-brand {
+  flex: 1 1 16rem;
+  max-width: 24rem;
 }
 
-.footer-links {
+.footer-brand-link {
+  display: inline-block;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.footer-tagline {
+  margin: 0.5rem 0 0;
+  color: #e8eaf6;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.footer-nav {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem;
+  gap: 1.5rem 3rem;
 }
 
-a[mat-button] {
-  color: inherit;
+.footer-heading {
+  margin: 0 0 0.5rem;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.footer-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: #e8eaf6;
+  font-size: 0.9rem;
   text-decoration: none;
+}
+
+.footer-user {
+  min-height: 2.25rem;
+  padding: 0.4rem 0;
+  color: #e8eaf6;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.footer-list a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.footer-brand-link:focus-visible,
+.footer-list a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  padding: 1rem;
+  text-align: center;
+}
+
+.footer-bottom p {
+  margin: 0;
+  color: #e8eaf6;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 600px) {
+  .footer-inner {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem 1rem 1rem;
+  }
+
+  .footer-nav {
+    gap: 1.5rem 2rem;
+  }
+
+  .footer-list a {
+    min-height: 2.75rem;
+  }
 }

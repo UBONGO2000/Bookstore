@@ -1,6 +1,6 @@
 <header>
-  <mat-toolbar color="primary">
-    <a class="brand" routerLink="/books">Bookstore</a>
+  <mat-toolbar color="primary" class="site-header">
+    <a class="brand" routerLink="/books" aria-label="Bookstore home">Bookstore</a>
     <span class="spacer"></span>
     <nav class="nav-links" aria-label="Main navigation">
       <a mat-button routerLink="/books" routerLinkActive="active-link" ariaCurrentWhenActive="page">
@@ -8,7 +8,9 @@
       </a>
       @if (authentication.user(); as user) {
         <span class="user-email" [title]="user.email">{{ user.email }}</span>
-        <button mat-button type="button" (click)="signOut()">Sign out</button>
+        <button mat-button type="button" [disabled]="authentication.loading()" (click)="signOut()">
+          Sign out
+        </button>
       } @else {
         <a
           mat-button

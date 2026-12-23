@@ -56,15 +56,36 @@ describe('BookList', () => {
     expect(emitted).toEqual(mockBooks[0]);
   });
 
-  it('should give accessible names to row action buttons', async () => {
+  it('should hide row actions when the user cannot manage books', async () => {
     fixture.componentRef.setInput('books', mockBooks);
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const buttons = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    expect(component.columns()).toEqual(['title', 'authorName', 'genre', 'price', 'published']);
+    expect(fixture.nativeElement.querySelectorAll('.book-table button')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelectorAll('.book-card-actions button')).toHaveLength(0);
+  });
+
+  it('should give accessible names to row action buttons when management is allowed', async () => {
+    fixture.componentRef.setInput('books', mockBooks);
+    fixture.componentRef.setInput('canManage', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const tableButtons = Array.from(
+      fixture.nativeElement.querySelectorAll('.book-table button') as NodeListOf<HTMLButtonElement>,
     );
-    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+    expect(tableButtons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Edit Clean Code',
+      'Delete Clean Code',
+    ]);
+
+    const cardButtons = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.book-card-actions button',
+      ) as NodeListOf<HTMLButtonElement>,
+    );
+    expect(cardButtons.map((button) => button.getAttribute('aria-label'))).toEqual([
       'Edit Clean Code',
       'Delete Clean Code',
     ]);

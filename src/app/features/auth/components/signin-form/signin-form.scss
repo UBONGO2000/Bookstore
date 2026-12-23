@@ -1,4 +1,6 @@
 .signin-card {
+  box-sizing: border-box;
+  width: min(100%, 480px);
   max-width: 480px;
   margin: 2rem auto;
   padding: 2rem;
@@ -54,11 +56,15 @@
 
   .form-links {
     text-align: center;
-    color: #666;
+    color: #5f6368;
     font-size: 0.875rem;
 
     a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.25rem;
       color: var(--mdc-theme-primary, #1976d2);
+      font-weight: 500;
       text-decoration: none;
 
       &:hover {
@@ -71,9 +77,23 @@
 // Responsive design
 @media (max-width: 768px) {
   .signin-card {
-    margin: 1rem;
+    margin: 0 auto;
     max-width: none;
     padding: 1.5rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .signin-card {
+    padding: 1.25rem;
+  }
+
+  .signin-card .mat-mdc-card-header {
+    padding-bottom: 1.25rem;
+
+    .mat-mdc-card-title {
+      font-size: 1.5rem;
+    }
   }
 }
 

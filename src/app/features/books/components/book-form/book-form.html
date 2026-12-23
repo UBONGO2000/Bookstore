@@ -1,10 +1,17 @@
 <h2 mat-dialog-title>{{ isEditMode ? 'Edit Book' : 'Add New Book' }}</h2>
 
 <mat-dialog-content>
-  <form [formGroup]="bookForm" (ngSubmit)="onSubmit()" id="book-form" class="book-form">
+  <form [formGroup]="bookForm" (ngSubmit)="onSubmit()" id="book-form" class="book-form" novalidate>
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Title</mat-label>
-      <input matInput formControlName="title" placeholder="Enter book title" autocomplete="off" />
+      <input
+        matInput
+        formControlName="title"
+        placeholder="Enter book title"
+        autocomplete="off"
+        maxlength="200"
+        aria-required="true"
+      />
       @if (bookForm.get('title')?.invalid && bookForm.get('title')?.touched) {
         <mat-error>{{ getErrorMessage('title') }}</mat-error>
       }
@@ -12,7 +19,15 @@
 
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>ISBN</mat-label>
-      <input matInput formControlName="isbn" placeholder="e.g. 9780743273565" autocomplete="off" />
+      <input
+        matInput
+        formControlName="isbn"
+        placeholder="e.g. 9780743273565"
+        autocomplete="off"
+        inputmode="numeric"
+        maxlength="20"
+        aria-required="true"
+      />
       @if (bookForm.get('isbn')?.invalid && bookForm.get('isbn')?.touched) {
         <mat-error>{{ getErrorMessage('isbn') }}</mat-error>
       }
@@ -25,6 +40,8 @@
         formControlName="authorName"
         placeholder="Enter author's full name"
         autocomplete="off"
+        maxlength="200"
+        aria-required="true"
       />
       @if (bookForm.get('authorName')?.invalid && bookForm.get('authorName')?.touched) {
         <mat-error>{{ getErrorMessage('authorName') }}</mat-error>
@@ -40,7 +57,10 @@
           formControlName="price"
           placeholder="0.00"
           min="0"
+          max="100000"
           step="0.01"
+          inputmode="decimal"
+          aria-required="true"
         />
         @if (bookForm.get('price')?.invalid && bookForm.get('price')?.touched) {
           <mat-error>{{ getErrorMessage('price') }}</mat-error>
@@ -49,7 +69,7 @@
 
       <mat-form-field appearance="outline">
         <mat-label>Genre</mat-label>
-        <mat-select formControlName="genre">
+        <mat-select formControlName="genre" aria-required="true">
           @for (genre of genres; track genre) {
             <mat-option [value]="genre">{{ genre }}</mat-option>
           }
@@ -68,6 +88,7 @@
         formControlName="published"
         placeholder="MM/DD/YYYY"
         aria-label="Published date"
+        aria-required="true"
       />
       <mat-datepicker-toggle matIconSuffix [for]="publishedPicker" />
       <mat-datepicker #publishedPicker />
@@ -83,13 +104,22 @@
         formControlName="description"
         placeholder="Enter a brief description"
         rows="3"
+        maxlength="2000"
       ></textarea>
     </mat-form-field>
 
     <div class="form-row">
       <mat-form-field appearance="outline">
         <mat-label>Page Count <span class="optional-label">(optional)</span></mat-label>
-        <input matInput type="number" formControlName="pageCount" placeholder="e.g. 320" min="1" />
+        <input
+          matInput
+          type="number"
+          formControlName="pageCount"
+          placeholder="e.g. 320"
+          min="1"
+          max="100000"
+          inputmode="numeric"
+        />
         @if (bookForm.get('pageCount')?.invalid && bookForm.get('pageCount')?.touched) {
           <mat-error>{{ getErrorMessage('pageCount') }}</mat-error>
         }
@@ -102,6 +132,7 @@
           formControlName="coverImageUrl"
           placeholder="https://example.com/cover.jpg"
           autocomplete="off"
+          inputmode="url"
         />
         @if (bookForm.get('coverImageUrl')?.invalid && bookForm.get('coverImageUrl')?.touched) {
           <mat-error>{{ getErrorMessage('coverImageUrl') }}</mat-error>

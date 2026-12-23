@@ -1,11 +1,11 @@
 <mat-card class="signup-card">
   <mat-card-header>
-    <mat-card-title>Join Bookstore</mat-card-title>
+    <mat-card-title role="heading" aria-level="2">Join Bookstore</mat-card-title>
     <mat-card-subtitle>Create your account to start your reading journey</mat-card-subtitle>
   </mat-card-header>
 
   <mat-card-content>
-    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="signup-form">
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="signup-form" novalidate>
       <!-- Personal Information -->
       <h3 class="section-title">Personal Information</h3>
       <div class="form-row">
@@ -16,6 +16,7 @@
             formControlName="firstName"
             placeholder="Enter your first name"
             autocomplete="given-name"
+            aria-required="true"
           />
           @if (signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched) {
             <mat-error>{{ getErrorMessage('firstName') }}</mat-error>
@@ -29,6 +30,7 @@
             formControlName="lastName"
             placeholder="Enter your last name"
             autocomplete="family-name"
+            aria-required="true"
           />
           @if (signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched) {
             <mat-error>{{ getErrorMessage('lastName') }}</mat-error>
@@ -44,8 +46,10 @@
           formControlName="email"
           placeholder="Enter your email"
           autocomplete="email"
+          autocapitalize="none"
+          aria-required="true"
         />
-        <mat-icon matSuffix>email</mat-icon>
+        <mat-icon matSuffix aria-hidden="true">email</mat-icon>
         @if (signupForm.get('email')?.invalid && signupForm.get('email')?.touched) {
           <mat-error>{{ getErrorMessage('email') }}</mat-error>
         }
@@ -61,6 +65,7 @@
             [type]="hidePassword ? 'password' : 'text'"
             formControlName="password"
             autocomplete="new-password"
+            aria-required="true"
           />
           <button
             mat-icon-button
@@ -68,8 +73,11 @@
             type="button"
             (click)="hidePassword = !hidePassword"
             [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
+            [attr.aria-pressed]="!hidePassword"
           >
-            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <mat-icon aria-hidden="true">{{
+              hidePassword ? 'visibility_off' : 'visibility'
+            }}</mat-icon>
           </button>
           @if (
             signupForm.get('passwords.password')?.invalid &&
@@ -86,6 +94,7 @@
             [type]="hideConfirmPassword ? 'password' : 'text'"
             formControlName="confirmPassword"
             autocomplete="new-password"
+            aria-required="true"
           />
           <button
             mat-icon-button
@@ -93,8 +102,11 @@
             type="button"
             (click)="hideConfirmPassword = !hideConfirmPassword"
             [attr.aria-label]="hideConfirmPassword ? 'Show password' : 'Hide password'"
+            [attr.aria-pressed]="!hideConfirmPassword"
           >
-            <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <mat-icon aria-hidden="true">{{
+              hideConfirmPassword ? 'visibility_off' : 'visibility'
+            }}</mat-icon>
           </button>
           @if (
             signupForm.get('passwords.confirmPassword')?.invalid &&
@@ -140,7 +152,7 @@
       </mat-form-field>
 
       <!-- Terms and Submit -->
-      <mat-checkbox formControlName="agreeToTerms" class="terms-checkbox">
+      <mat-checkbox formControlName="agreeToTerms" class="terms-checkbox" aria-required="true">
         I agree to the Terms of Service and Privacy Policy
       </mat-checkbox>
 

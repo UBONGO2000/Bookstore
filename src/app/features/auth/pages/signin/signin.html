@@ -1,16 +1,16 @@
-<div class="page-container">
+<section class="page-container" aria-labelledby="signin-title">
   <div class="page-header">
-    <h1>Sign In</h1>
+    <h1 id="signin-title">Sign In</h1>
     <p>Access your Bookstore account</p>
   </div>
   <app-signin-form (signinComplete)="handleSigninComplete($event)"></app-signin-form>
   @if (loading()) {
-    <p class="auth-feedback auth-pending" role="status">Signing in…</p>
+    <p class="auth-feedback auth-pending" role="status" aria-live="polite">Signing in…</p>
   }
   @if (error()) {
-    <p class="auth-feedback auth-error" role="alert">{{ error() }}</p>
+    <p class="auth-feedback auth-error" role="alert" aria-atomic="true">{{ error() }}</p>
   }
   @if (authMessage()) {
-    <p class="auth-feedback" role="status">{{ authMessage() }}</p>
+    <p class="auth-feedback" role="status" aria-live="polite">{{ authMessage() }}</p>
   }
-</div>
+</section>

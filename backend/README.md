@@ -38,11 +38,13 @@ npm run test:watch
 
 | Méthode | Route | Description |
 |---|---|---|
-| `GET` | `/api/books` | Liste tous les livres |
-| `POST` | `/api/books` | Crée un livre |
-| `GET` | `/api/books/:id` | Détail d'un livre |
-| `PATCH` | `/api/books/:id` | Mise à jour partielle |
-| `DELETE` | `/api/books/:id` | Supprime un livre |
+| `GET` | `/api/books` | Liste tous les livres (public) |
+| `POST` | `/api/books` | Crée un livre (session requise) |
+| `GET` | `/api/books/:id` | Détail d'un livre (public) |
+| `PATCH` | `/api/books/:id` | Mise à jour partielle (session requise) |
+| `DELETE` | `/api/books/:id` | Supprime un livre (session requise) |
+
+Les opérations d'écriture (`POST`, `PATCH`, `DELETE`) exigent une session valide via le cookie `bookstore_session` et répondent `401 UNAUTHENTICATED` sinon. La lecture reste publique.
 
 Les champs `description`, `pageCount` et `coverImageUrl` acceptent `null` pour être effacés. L'ISBN est normalisé (sans tirets ni espaces) et unique. Les dates utilisent le format `YYYY-MM-DD`.
 

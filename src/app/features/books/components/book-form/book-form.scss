@@ -32,4 +32,9 @@
     grid-template-columns: 1fr;
     gap: 0;
   }
+
+  mat-dialog-content {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
 }

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { getSessionUser } from '@/lib/auth';
 import { deleteBook, getBookById, isbnExists, updateBook } from '@/lib/books';
 import { getDb } from '@/lib/db';
 import {
@@ -25,6 +26,10 @@ export async function GET(request: NextRequest, context: RouteContext) {
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  if (!getSessionUser(request)) {
+    return errorResponse('UNAUTHENTICATED', 'Authentication required.', 401, request);
+  }
+
   const { id } = await context.params;
   const parsed = updateBookSchema.safeParse(await readJson(request));
   if (!parsed.success) return validationError(parsed.error, request);
@@ -60,6 +65,10 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
+  if (!getSessionUser(request)) {
+    return errorResponse('UNAUTHENTICATED', 'Authentication required.', 401, request);
+  }
+
   const { id } = await context.params;
   const deleted = deleteBook(getDb(), id);
   if (!deleted) return errorResponse('BOOK_NOT_FOUND', 'Book not found.', 404, request);

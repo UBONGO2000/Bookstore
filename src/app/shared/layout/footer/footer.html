@@ -1,10 +1,33 @@
-<footer>
-  <mat-toolbar class="footer">
-    <span class="footer-text">© 2026 UBONGO Publishing</span>
-    <span class="spacer"></span>
-    <nav class="footer-links" aria-label="Footer navigation">
-      <a mat-button routerLink="/books">Catalog</a>
-      <a mat-button routerLink="/auth/signin">Sign in</a>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="footer-brand-link" routerLink="/books">Bookstore</a>
+      <p class="footer-tagline">Discover, organize and manage your reading catalog.</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <div class="footer-column">
+        <h2 class="footer-heading">Explore</h2>
+        <ul class="footer-list">
+          <li><a routerLink="/books">Book catalog</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h2 class="footer-heading">Account</h2>
+        <ul class="footer-list">
+          @if (authentication.user(); as user) {
+            <li class="footer-user" [title]="user.email">Signed in as {{ user.email }}</li>
+          } @else {
+            <li><a routerLink="/auth/signin">Sign in</a></li>
+            <li><a routerLink="/auth/signup">Create an account</a></li>
+          }
+        </ul>
+      </div>
     </nav>
-  </mat-toolbar>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 UBONGO Publishing. All rights reserved.</p>
+  </div>
 </footer>

@@ -1,12 +1,13 @@
-import { Component } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatToolbarModule } from '@angular/material/toolbar';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Authentication } from '../../../core/services/authentication';
 
 @Component({
-  imports: [MatToolbarModule, MatButtonModule, RouterLink],
+  imports: [RouterLink],
   selector: 'app-footer',
   styleUrl: './footer.scss',
   templateUrl: './footer.html',
 })
-export class Footer {}
+export class Footer {
+  readonly authentication = inject(Authentication);
+}

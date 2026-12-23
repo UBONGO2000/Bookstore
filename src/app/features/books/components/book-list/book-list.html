@@ -1,4 +1,4 @@
-<div class="table-scroll">
+<div class="table-scroll" role="region" aria-label="Book catalog table" tabindex="0">
   <table mat-table [dataSource]="books()" class="book-table" aria-label="Book catalog">
     <ng-container matColumnDef="title">
       <th mat-header-cell *matHeaderCellDef scope="col">Title</th>
@@ -49,7 +49,61 @@
       </td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="columns"></tr>
-    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns()"></tr>
   </table>
 </div>
+
+<ul class="book-cards" aria-label="Book catalog">
+  @for (book of books(); track book.id) {
+    <li class="book-card">
+      <h2 class="book-card-title">{{ book.title }}</h2>
+      <dl class="book-card-meta">
+        <div class="meta-item">
+          <dt>Author</dt>
+          <dd>{{ book.authorName }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Genre</dt>
+          <dd>{{ book.genre }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Price</dt>
+          <dd>{{ book.price | currency }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Published</dt>
+          <dd>{{ book.published }}</dd>
+        </div>
+      </dl>
+      @if (canManage()) {
+        <div class="book-card-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            color="primary"
+            [attr.aria-label]="'Edit ' + book.title"
+            (click)="editBook(book)"
+          >
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            Edit
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            color="warn"
+            [attr.aria-label]="'Delete ' + book.title"
+            (click)="deleteBook(book)"
+          >
+            <mat-icon aria-hidden="true">delete</mat-icon>
+            Delete
+          </button>
+        </div>
+      }
+    </li>
+  }
+</ul>
+
+@if (books().length === 0) {
+  <p class="empty-state" role="status">No books in the catalog yet.</p>
+}

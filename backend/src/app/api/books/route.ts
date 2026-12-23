@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { getSessionUser } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { createBook, isbnExists, listBooks } from '@/lib/books';
 import {
@@ -18,6 +19,10 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!getSessionUser(request)) {
+    return errorResponse('UNAUTHENTICATED', 'Authentication required.', 401, request);
+  }
+
   const parsed = createBookSchema.safeParse(await readJson(request));
   if (!parsed.success) return validationError(parsed.error, request);
 

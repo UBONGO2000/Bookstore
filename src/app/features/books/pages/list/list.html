@@ -1,18 +1,51 @@
 <div class="page-header-full">
-  <h1>Book Catalog</h1>
-  <button mat-raised-button color="primary" type="button" (click)="openCreateDialog()">
-    <mat-icon aria-hidden="true">add</mat-icon>
-    Add New Book
-  </button>
+  <div class="page-title">
+    <h1>Book Catalog</h1>
+    <p class="catalog-subtitle">Browse the collection and manage the books you want to keep.</p>
+  </div>
+  @if (isAuthenticated()) {
+    <button mat-raised-button color="primary" type="button" (click)="openCreateDialog()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Add New Book
+    </button>
+  }
 </div>
 
-@if (loading()) {
-  <p class="catalog-status" role="status">Loading books…</p>
-} @else if (error()) {
+@if (!isAuthenticated()) {
+  <section class="auth-callout" aria-labelledby="catalog-auth-title">
+    <mat-icon class="auth-callout-icon" aria-hidden="true">lock</mat-icon>
+    <div class="auth-callout-body">
+      <h2 id="catalog-auth-title">Manage your catalog</h2>
+      <p>
+        Sign in or create a free account to add, edit, and delete books. Browsing the catalog stays
+        open to everyone.
+      </p>
+    </div>
+    <div class="auth-callout-actions">
+      <a mat-raised-button color="primary" routerLink="/auth/signin">Sign in</a>
+      <a mat-stroked-button color="primary" routerLink="/auth/signup">Create an account</a>
+    </div>
+  </section>
+}
+
+@if (loading() && books().length === 0) {
+  <p class="catalog-status" role="status" aria-live="polite">Loading books…</p>
+} @else if (error() && books().length === 0) {
   <div class="catalog-error" role="alert">
     <p>{{ error() }}</p>
     <button mat-stroked-button type="button" (click)="reload()">Retry</button>
   </div>
 } @else {
-  <app-book-list [books]="books()" (edit)="openEditDialog($event)" (remove)="deleteBook($event)" />
+  @if (error()) {
+    <div class="catalog-error catalog-error-inline" role="alert">
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="bookStore.clearError()">Dismiss</button>
+    </div>
+  }
+  <app-book-list
+    [books]="books()"
+    [canManage]="isAuthenticated()"
+    (edit)="openEditDialog($event)"
+    (remove)="deleteBook($event)"
+  />
 }

@@ -64,8 +64,8 @@ Bookstore/
 
 ### Flux principaux
 
-- **Livres** : Angular `BookStore` → `GET/POST/PATCH/DELETE /api/books` → SQLite.
-- **Auth** : formulaires Angular → `POST /api/auth/signup|signin|signout` et `GET /api/auth/me` → cookie de session `HttpOnly`.
+- **Livres** : Angular `BookStore` → `GET/POST/PATCH/DELETE /api/books` → SQLite. La lecture est publique, les mutations (`POST`, `PATCH`, `DELETE`) exigent une session valide ; l'interface masque les actions d'édition hors connexion.
+- **Auth** : formulaires Angular → `POST /api/auth/signup|signin|signout` et `GET /api/auth/me` → cookie de session `HttpOnly`. Après une connexion ou une inscription réussie, l'utilisateur est redirigé vers `/books`.
 - **404 / titres** : route wildcard Angular et `title` par route.
 
 ## Sécurité
@@ -73,6 +73,7 @@ Bookstore/
 - Mots de passe hashés avec `scrypt` + sel.
 - Sessions stockées hashées, cookie `HttpOnly` (voir `backend/src/lib/auth.ts`).
 - Validation Zod côté API, CORS restreint aux origines configurées.
+- Création, modification et suppression de livres réservées aux utilisateurs connectés (401 sinon).
 - Aucun secret commité ; utiliser `backend/.env.local`.
 
 ## Limites actuelles

@@ -1,3 +1,11 @@
+.site-header {
+  height: auto;
+  min-height: 64px;
+  padding: 0.5rem 1rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
 .brand {
   color: inherit;
   font-size: 1.25rem;
@@ -6,17 +14,26 @@
   white-space: nowrap;
 }
 
+.brand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 .spacer {
   flex: 1 1 auto;
 }
 
 .nav-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.25rem;
 }
 
-.nav-links a {
+.nav-links a,
+.nav-links button {
   color: inherit;
 }
 
@@ -33,20 +50,41 @@
 }
 
 @media (max-width: 600px) {
+  .site-header {
+    padding: 0.5rem 0.75rem;
+  }
+
   .brand {
-    font-size: 1.05rem;
+    font-size: 1.1rem;
   }
 
   .nav-links {
     gap: 0;
   }
 
-  .nav-links a {
+  .nav-links a,
+  .nav-links button {
     min-width: 0;
     padding: 0 0.5rem;
   }
 
   .user-email {
+    max-width: 8rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .spacer {
     display: none;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .user-email {
+    max-width: 9rem;
   }
 }

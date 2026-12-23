@@ -1,16 +1,18 @@
-<div class="page-container">
+<section class="page-container" aria-labelledby="signup-title">
   <div class="page-header">
-    <h1>Create Your Account</h1>
+    <h1 id="signup-title">Create Your Account</h1>
     <p>Join thousands of readers in the Bookstore community</p>
   </div>
   <app-signup-form (signupComplete)="handleSignupComplete($event)" />
   @if (loading()) {
-    <p class="auth-feedback auth-pending" role="status">Creating your account…</p>
+    <p class="auth-feedback auth-pending" role="status" aria-live="polite">
+      Creating your account…
+    </p>
   }
   @if (error()) {
-    <p class="auth-feedback auth-error" role="alert">{{ error() }}</p>
+    <p class="auth-feedback auth-error" role="alert" aria-atomic="true">{{ error() }}</p>
   }
   @if (authMessage()) {
-    <p class="auth-feedback" role="status">{{ authMessage() }}</p>
+    <p class="auth-feedback" role="status" aria-live="polite">{{ authMessage() }}</p>
   }
-</div>
+</section>

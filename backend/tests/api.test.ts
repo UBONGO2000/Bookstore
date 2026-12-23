@@ -105,7 +105,25 @@ describe('books API', () => {
     isbn: '978-0-321-12521-7',
   };
 
-  it('lists the seeded books', async () => {
+  let managerCookie = '';
+
+  beforeAll(async () => {
+    const response = await signupRoute.POST(
+      makeRequest('/api/auth/signup', {
+        method: 'POST',
+        body: {
+          email: 'manager@example.com',
+          password: 'Password1',
+          firstName: 'Ada',
+          lastName: 'Manager',
+        },
+      }),
+    );
+    expect(response.status).toBe(201);
+    managerCookie = sessionCookie(response);
+  });
+
+  it('lists the seeded books without requiring authentication', async () => {
     const response = await booksRoute.GET(makeRequest('/api/books'));
     expect(response.status).toBe(200);
     const body = await readJson(response);
@@ -118,9 +136,33 @@ describe('books API', () => {
     ]);
   });
 
+  it('rejects unauthenticated book mutations', async () => {
+    const create = await booksRoute.POST(
+      makeRequest('/api/books', { method: 'POST', body: newBook }),
+    );
+    expect(create.status).toBe(401);
+    expect(((await readJson(create))['error'] as { code: string }).code).toBe('UNAUTHENTICATED');
+
+    const update = await bookByIdRoute.PATCH(
+      makeRequest('/api/books/clean-code', { method: 'PATCH', body: { title: 'Nope' } }),
+      routeContext('clean-code'),
+    );
+    expect(update.status).toBe(401);
+
+    const remove = await bookByIdRoute.DELETE(
+      makeRequest('/api/books/clean-code', { method: 'DELETE' }),
+      routeContext('clean-code'),
+    );
+    expect(remove.status).toBe(401);
+  });
+
   it('creates a book and normalizes its ISBN', async () => {
     const response = await booksRoute.POST(
-      makeRequest('/api/books', { method: 'POST', body: newBook }),
+      makeRequest('/api/books', {
+        method: 'POST',
+        body: newBook,
+        cookie: managerCookie,
+      }),
     );
     expect(response.status).toBe(201);
     const body = await readJson(response);
@@ -135,6 +177,7 @@ describe('books API', () => {
       makeRequest('/api/books', {
         method: 'POST',
         body: { ...newBook, title: '', published: '2020-02-30', isbn: '123' },
+        cookie: managerCookie,
       }),
     );
     expect(response.status).toBe(400);
@@ -147,6 +190,7 @@ describe('books API', () => {
       makeRequest('/api/books', {
         method: 'POST',
         body: { ...newBook, title: 'Another copy', isbn: '9780321125217' },
+        cookie: managerCookie,
       }),
     );
     expect(response.status).toBe(409);
@@ -174,6 +218,7 @@ describe('books API', () => {
           description: 'A classic.',
           pageCount: 560,
         },
+        cookie: managerCookie,
       }),
       routeContext(id),
     );
@@ -187,6 +232,7 @@ describe('books API', () => {
       makeRequest(`/api/books/${id}`, {
         method: 'PATCH',
         body: { description: null, pageCount: null },
+        cookie: managerCookie,
       }),
       routeContext(id),
     );
@@ -195,7 +241,7 @@ describe('books API', () => {
     expect(cleared['pageCount']).toBeUndefined();
 
     const deleteResponse = await bookByIdRoute.DELETE(
-      makeRequest(`/api/books/${id}`, { method: 'DELETE' }),
+      makeRequest(`/api/books/${id}`, { method: 'DELETE', cookie: managerCookie }),
       routeContext(id),
     );
     expect(deleteResponse.status).toBe(204);
@@ -209,13 +255,21 @@ describe('books API', () => {
 
   it('rejects an empty patch and unknown book', async () => {
     const emptyPatch = await bookByIdRoute.PATCH(
-      makeRequest('/api/books/clean-code', { method: 'PATCH', body: {} }),
+      makeRequest('/api/books/clean-code', {
+        method: 'PATCH',
+        body: {},
+        cookie: managerCookie,
+      }),
       routeContext('clean-code'),
     );
     expect(emptyPatch.status).toBe(400);
 
     const unknown = await bookByIdRoute.PATCH(
-      makeRequest('/api/books/unknown', { method: 'PATCH', body: { title: 'Nope' } }),
+      makeRequest('/api/books/unknown', {
+        method: 'PATCH',
+        body: { title: 'Nope' },
+        cookie: managerCookie,
+      }),
       routeContext('unknown'),
     );
     expect(unknown.status).toBe(404);

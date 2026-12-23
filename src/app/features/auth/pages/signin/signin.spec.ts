@@ -1,13 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { Signin } from './signin';
 
 describe('Signin', () => {
   let component: Signin;
   let fixture: ComponentFixture<Signin>;
   let http: HttpTestingController;
+  let router: Router;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -18,6 +19,8 @@ describe('Signin', () => {
     fixture = TestBed.createComponent(Signin);
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
     await fixture.whenStable();
   });
 
@@ -54,6 +57,7 @@ describe('Signin', () => {
 
     expect(component.authMessage()).toBe('Signed in as reader@example.com.');
     expect(component.error()).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/books']);
   });
 
   it('should display the API error on failed sign in', async () => {
@@ -71,5 +75,6 @@ describe('Signin', () => {
 
     expect(component.error()).toBe('Invalid email or password.');
     expect(component.authMessage()).toBe('');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 });
