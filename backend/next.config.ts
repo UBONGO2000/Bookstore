@@ -7,6 +7,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  serverExternalPackages: ['@libsql/client'],
   turbopack: {
     root,
   },

@@ -1,6 +1,6 @@
 # Bookstore API — Next.js
 
-Backend REST de l'application Angular **Bookstore**, construit avec **Next.js 16 (App Router)**, TypeScript, Zod et SQLite via `node:sqlite`.
+Backend REST de l'application Angular **Bookstore**, construit avec **Next.js 16 (App Router)**, TypeScript, Zod et **`@libsql/client`** (fichier SQLite local en développement, base Turso/libSQL en production).
 
 ## Démarrage
 
@@ -28,9 +28,29 @@ npm run test:watch
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `DATABASE_PATH` | `./data/bookstore.db` | Fichier SQLite |
+| `TURSO_DATABASE_URL` | — | URL Turso/libSQL (`libsql://...`) ; prioritaire sur `DATABASE_PATH` |
+| `TURSO_AUTH_TOKEN` | — | Token d'accès Turso |
+| `DATABASE_PATH` | `./data/bookstore.db` | Fichier SQLite local si Turso n'est pas configuré |
 | `CORS_ORIGINS` | `http://localhost:4200` | Origines autorisées, séparées par des virgules |
-| `COOKIE_SAME_SITE` | `lax` | `none` pour des cookies cross-site (HTTPS obligatoire) |
+| `COOKIE_SAME_SITE` | `lax` | `none` pour des cookies cross-site (HTTPS obligatoire) ; `lax` suffit via la réécriture same-origin du frontend |
+
+En production sur Vercel, définir `TURSO_DATABASE_URL` et `TURSO_AUTH_TOKEN`. Le schéma et les livres de démonstration sont initialisés automatiquement au premier accès. Sans Turso, le fichier local n'est pas persistant sur Vercel.
+
+### Déploiement Vercel
+
+Le projet se déploie depuis le dossier `backend/` (Next.js est détecté automatiquement) :
+
+```bash
+npx vercel login
+npx vercel link
+npx vercel env add TURSO_DATABASE_URL production
+npx vercel env add TURSO_AUTH_TOKEN production
+npx vercel env add CORS_ORIGINS production
+npx vercel env add COOKIE_SAME_SITE production
+npx vercel --prod
+```
+
+Avec la configuration racine (`vercel.json`), le frontend proxifie `/api/:path*` vers ce backend : les cookies restent first-party et `COOKIE_SAME_SITE=lax` convient.
 
 ## Endpoints
 
@@ -87,7 +107,7 @@ Erreur :
 
 ## Limites connues
 
-- `node:sqlite` est expérimental dans Node 22 et le fichier SQLite local n'est pas persistant sur un hébergement serverless (Vercel). Pour la production, prévoir PostgreSQL (Neon/Supabase) ou Turso avec Prisma/Drizzle.
+- En local, `DATABASE_PATH` suffit ; sur Vercel, une base Turso persistante est obligatoire. L'initialisation du schéma n'est pas verrouillée contre des démarrages totalement simultanés (les insertions de seed sont idempotentes).
 - Aucun email de vérification ni réinitialisation de mot de passe.
 - Pas encore de rate limiting sur les routes d'authentification.
 - La suppression d'un compte n'est pas exposée.

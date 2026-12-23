@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules
+.angular
+.vercel
+dist
+backend
+docs
+AUDIT.md
+coverage

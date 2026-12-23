@@ -14,20 +14,20 @@ import { createBookSchema } from '@/lib/validation';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
-  const books = listBooks(getDb());
+  const books = await listBooks(await getDb());
   return jsonResponse({ books }, 200, request);
 }
 
 export async function POST(request: NextRequest) {
-  if (!getSessionUser(request)) {
+  if (!(await getSessionUser(request))) {
     return errorResponse('UNAUTHENTICATED', 'Authentication required.', 401, request);
   }
 
   const parsed = createBookSchema.safeParse(await readJson(request));
   if (!parsed.success) return validationError(parsed.error, request);
 
-  const db = getDb();
-  if (isbnExists(db, parsed.data.isbn)) {
+  const db = await getDb();
+  if (await isbnExists(db, parsed.data.isbn)) {
     return errorResponse(
       'ISBN_ALREADY_EXISTS',
       'A book with this ISBN already exists.',
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const book = createBook(db, parsed.data);
+    const book = await createBook(db, parsed.data);
     return jsonResponse({ book }, 201, request);
   } catch (error) {
     if (error instanceof Error && error.message.includes('UNIQUE constraint failed')) {

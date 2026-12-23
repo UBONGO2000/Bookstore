@@ -3,7 +3,7 @@ import { clearSessionCookie, destroySession } from '@/lib/auth';
 import { jsonResponse, optionsResponse } from '@/lib/http';
 
 export async function POST(request: NextRequest) {
-  destroySession(request);
+  await destroySession(request);
   return clearSessionCookie(jsonResponse({ ok: true }, 200, request));
 }
 

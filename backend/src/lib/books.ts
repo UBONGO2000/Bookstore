@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
+import type { Client } from '@libsql/client';
 import type { BookDTO } from './types';
 import type { CreateBookInput, UpdateBookInput } from './validation';
 
@@ -33,62 +33,75 @@ function mapBook(row: BookRow): BookDTO {
   };
 }
 
-function selectAll(db: DatabaseSync): BookRow[] {
-  return db
-    .prepare('SELECT * FROM books ORDER BY created_at ASC, rowid ASC')
-    .all() as unknown as BookRow[];
+async function selectAll(db: Client): Promise<BookRow[]> {
+  const result = await db.execute('SELECT * FROM books ORDER BY created_at ASC, rowid ASC');
+  return result.rows as unknown as BookRow[];
 }
 
-export function listBooks(db: DatabaseSync): BookDTO[] {
-  return selectAll(db).map(mapBook);
+export async function listBooks(db: Client): Promise<BookDTO[]> {
+  return (await selectAll(db)).map(mapBook);
 }
 
-export function getBookById(db: DatabaseSync, id: string): BookDTO | null {
-  const row = db.prepare('SELECT * FROM books WHERE id = ?').get(id) as unknown as
-    BookRow | undefined;
+export async function getBookById(db: Client, id: string): Promise<BookDTO | null> {
+  const result = await db.execute({
+    sql: 'SELECT * FROM books WHERE id = ?',
+    args: [id],
+  });
+  const row = result.rows[0] as unknown as BookRow | undefined;
   return row ? mapBook(row) : null;
 }
 
-export function isbnExists(db: DatabaseSync, isbn: string, excludeId?: string): boolean {
-  const row = excludeId
-    ? db.prepare('SELECT id FROM books WHERE isbn = ? AND id <> ?').get(isbn, excludeId)
-    : db.prepare('SELECT id FROM books WHERE isbn = ?').get(isbn);
-  return Boolean(row);
+export async function isbnExists(db: Client, isbn: string, excludeId?: string): Promise<boolean> {
+  const result = excludeId
+    ? await db.execute({
+        sql: 'SELECT id FROM books WHERE isbn = ? AND id <> ?',
+        args: [isbn, excludeId],
+      })
+    : await db.execute({
+        sql: 'SELECT id FROM books WHERE isbn = ?',
+        args: [isbn],
+      });
+  return result.rows.length > 0;
 }
 
-export function createBook(db: DatabaseSync, input: CreateBookInput): BookDTO {
+export async function createBook(db: Client, input: CreateBookInput): Promise<BookDTO> {
   const id = randomUUID();
   const now = new Date().toISOString();
 
-  db.prepare(
-    `INSERT INTO books (
+  await db.execute({
+    sql: `INSERT INTO books (
       id, title, author_name, genre, price, published, isbn,
       description, page_count, cover_image_url, created_at, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    id,
-    input.title,
-    input.authorName,
-    input.genre,
-    input.price,
-    input.published,
-    input.isbn,
-    input.description ?? null,
-    input.pageCount ?? null,
-    input.coverImageUrl ?? null,
-    now,
-    now,
-  );
+    args: [
+      id,
+      input.title,
+      input.authorName,
+      input.genre,
+      input.price,
+      input.published,
+      input.isbn,
+      input.description ?? null,
+      input.pageCount ?? null,
+      input.coverImageUrl ?? null,
+      now,
+      now,
+    ],
+  });
 
-  const created = getBookById(db, id);
+  const created = await getBookById(db, id);
   if (!created) {
     throw new Error('Failed to read the created book.');
   }
   return created;
 }
 
-export function updateBook(db: DatabaseSync, id: string, input: UpdateBookInput): BookDTO | null {
-  const existing = getBookById(db, id);
+export async function updateBook(
+  db: Client,
+  id: string,
+  input: UpdateBookInput,
+): Promise<BookDTO | null> {
+  const existing = await getBookById(db, id);
   if (!existing) return null;
 
   const has = (key: keyof UpdateBookInput) => Object.prototype.hasOwnProperty.call(input, key);
@@ -107,29 +120,33 @@ export function updateBook(db: DatabaseSync, id: string, input: UpdateBookInput)
       : (existing.coverImageUrl ?? null),
   };
 
-  db.prepare(
-    `UPDATE books
+  await db.execute({
+    sql: `UPDATE books
      SET title = ?, author_name = ?, genre = ?, price = ?, published = ?, isbn = ?,
          description = ?, page_count = ?, cover_image_url = ?, updated_at = ?
      WHERE id = ?`,
-  ).run(
-    next.title,
-    next.authorName,
-    next.genre,
-    next.price,
-    next.published,
-    next.isbn,
-    next.description,
-    next.pageCount,
-    next.coverImageUrl,
-    new Date().toISOString(),
-    id,
-  );
+    args: [
+      next.title,
+      next.authorName,
+      next.genre,
+      next.price,
+      next.published,
+      next.isbn,
+      next.description,
+      next.pageCount,
+      next.coverImageUrl,
+      new Date().toISOString(),
+      id,
+    ],
+  });
 
   return getBookById(db, id);
 }
 
-export function deleteBook(db: DatabaseSync, id: string): boolean {
-  const result = db.prepare('DELETE FROM books WHERE id = ?').run(id);
-  return Number(result.changes) > 0;
+export async function deleteBook(db: Client, id: string): Promise<boolean> {
+  const result = await db.execute({
+    sql: 'DELETE FROM books WHERE id = ?',
+    args: [id],
+  });
+  return result.rowsAffected > 0;
 }

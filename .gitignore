@@ -37,6 +37,7 @@ pnpm-debug.log*
 
 # Miscellaneous
 /.angular/cache
+/.vercel
 .sass-cache/
 /connect.lock
 /coverage

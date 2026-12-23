@@ -14,8 +14,8 @@ export async function POST(request: NextRequest) {
   const parsed = signupSchema.safeParse(await readJson(request));
   if (!parsed.success) return validationError(parsed.error, request);
 
-  const db = getDb();
-  if (findUserByEmail(db, parsed.data.email)) {
+  const db = await getDb();
+  if (await findUserByEmail(db, parsed.data.email)) {
     return errorResponse(
       'EMAIL_ALREADY_EXISTS',
       'An account with this email already exists.',
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const user = await registerUser(db, parsed.data);
-    const session = createSession(db, user.id);
+    const session = await createSession(db, user.id);
     return attachSessionCookie(jsonResponse({ user }, 201, request), session);
   } catch (error) {
     if (error instanceof Error && error.message.includes('UNIQUE constraint failed')) {

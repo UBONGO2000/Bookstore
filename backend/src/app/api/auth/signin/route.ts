@@ -14,13 +14,13 @@ export async function POST(request: NextRequest) {
   const parsed = signinSchema.safeParse(await readJson(request));
   if (!parsed.success) return validationError(parsed.error, request);
 
-  const db = getDb();
+  const db = await getDb();
   const user = await authenticateUser(db, parsed.data.email, parsed.data.password);
   if (!user) {
     return errorResponse('INVALID_CREDENTIALS', 'Invalid email or password.', 401, request);
   }
 
-  const session = createSession(db, user.id);
+  const session = await createSession(db, user.id);
   return attachSessionCookie(jsonResponse({ user }, 200, request), session);
 }
 

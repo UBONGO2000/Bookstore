@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import type { NextRequest, NextResponse } from 'next/server';
 import { promisify } from 'node:util';
-import type { DatabaseSync } from 'node:sqlite';
+import type { Client } from '@libsql/client';
 import { getDb } from './db';
 import type { PublicUser } from './types';
 import type { SignupInput } from './validation';
@@ -65,51 +65,59 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return expected.length === derived.length && timingSafeEqual(expected, derived);
 }
 
-export function findUserByEmail(db: DatabaseSync, email: string): UserRow | undefined {
-  return db.prepare('SELECT * FROM users WHERE email = ?').get(email) as unknown as
-    UserRow | undefined;
+export async function findUserByEmail(db: Client, email: string): Promise<UserRow | undefined> {
+  const result = await db.execute({
+    sql: 'SELECT * FROM users WHERE email = ?',
+    args: [email],
+  });
+  return result.rows[0] as unknown as UserRow | undefined;
 }
 
-export function findUserById(db: DatabaseSync, id: string): UserRow | undefined {
-  return db.prepare('SELECT * FROM users WHERE id = ?').get(id) as unknown as UserRow | undefined;
+export async function findUserById(db: Client, id: string): Promise<UserRow | undefined> {
+  const result = await db.execute({
+    sql: 'SELECT * FROM users WHERE id = ?',
+    args: [id],
+  });
+  return result.rows[0] as unknown as UserRow | undefined;
 }
 
-export async function registerUser(db: DatabaseSync, input: SignupInput): Promise<PublicUser> {
+export async function registerUser(db: Client, input: SignupInput): Promise<PublicUser> {
   const passwordHash = await hashPassword(input.password);
   const id = randomUUID();
   const createdAt = new Date().toISOString();
 
-  db.prepare(
-    `INSERT INTO users (
+  await db.execute({
+    sql: `INSERT INTO users (
       id, email, first_name, last_name, phone, address, city, state, zip_code, country,
       password_hash, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    id,
-    input.email,
-    input.firstName,
-    input.lastName,
-    input.phone ?? null,
-    input.address ?? null,
-    input.city ?? null,
-    input.state ?? null,
-    input.zipCode ?? null,
-    input.country ?? null,
-    passwordHash,
-    createdAt,
-  );
+    args: [
+      id,
+      input.email,
+      input.firstName,
+      input.lastName,
+      input.phone ?? null,
+      input.address ?? null,
+      input.city ?? null,
+      input.state ?? null,
+      input.zipCode ?? null,
+      input.country ?? null,
+      passwordHash,
+      createdAt,
+    ],
+  });
 
-  const row = findUserById(db, id);
+  const row = await findUserById(db, id);
   if (!row) throw new Error('Failed to read the created user.');
   return mapUser(row);
 }
 
 export async function authenticateUser(
-  db: DatabaseSync,
+  db: Client,
   email: string,
   password: string,
 ): Promise<PublicUser | null> {
-  const row = findUserByEmail(db, email);
+  const row = await findUserByEmail(db, email);
   if (!row) return null;
 
   const valid = await verifyPassword(password, row.password_hash);
@@ -125,48 +133,64 @@ export interface SessionTokens {
   expiresAt: string;
 }
 
-export function createSession(db: DatabaseSync, userId: string): SessionTokens {
+export async function createSession(db: Client, userId: string): Promise<SessionTokens> {
   const token = randomBytes(32).toString('base64url');
   const now = new Date();
   const expiresAt = new Date(now.getTime() + SESSION_TTL_SECONDS * 1000).toISOString();
 
-  db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now.toISOString());
-  db.prepare(
-    'INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)',
-  ).run(hashToken(token), userId, expiresAt, now.toISOString());
+  await db.batch(
+    [
+      {
+        sql: 'DELETE FROM sessions WHERE expires_at <= ?',
+        args: [now.toISOString()],
+      },
+      {
+        sql: 'INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)',
+        args: [hashToken(token), userId, expiresAt, now.toISOString()],
+      },
+    ],
+    'write',
+  );
 
   return { token, expiresAt };
 }
 
-export function getSessionUser(request: NextRequest): PublicUser | null {
+export async function getSessionUser(request: NextRequest): Promise<PublicUser | null> {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
-  const db = getDb();
+  const db = await getDb();
   const tokenHash = hashToken(token);
-  const row = db
-    .prepare(
-      `SELECT users.*, sessions.expires_at AS expires_at
+  const result = await db.execute({
+    sql: `SELECT users.*, sessions.expires_at AS expires_at
        FROM sessions
        JOIN users ON users.id = sessions.user_id
        WHERE sessions.token_hash = ?`,
-    )
-    .get(tokenHash) as unknown as SessionUserRow | undefined;
+    args: [tokenHash],
+  });
+  const row = result.rows[0] as unknown as SessionUserRow | undefined;
 
   if (!row) return null;
 
   if (new Date(row.expires_at).getTime() <= Date.now()) {
-    db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+    await db.execute({
+      sql: 'DELETE FROM sessions WHERE token_hash = ?',
+      args: [tokenHash],
+    });
     return null;
   }
 
   return mapUser(row);
 }
 
-export function destroySession(request: NextRequest): void {
+export async function destroySession(request: NextRequest): Promise<void> {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   if (!token) return;
-  getDb().prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token));
+  const db = await getDb();
+  await db.execute({
+    sql: 'DELETE FROM sessions WHERE token_hash = ?',
+    args: [hashToken(token)],
+  });
 }
 
 function cookieOptions() {

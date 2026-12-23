@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules
+.next
+.vercel
+data
+coverage
+tests
+AGENTS.md
+npm-debug.log*

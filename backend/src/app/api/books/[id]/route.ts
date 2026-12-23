@@ -20,13 +20,13 @@ interface RouteContext {
 
 export async function GET(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
-  const book = getBookById(getDb(), id);
+  const book = await getBookById(await getDb(), id);
   if (!book) return errorResponse('BOOK_NOT_FOUND', 'Book not found.', 404, request);
   return jsonResponse({ book }, 200, request);
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
-  if (!getSessionUser(request)) {
+  if (!(await getSessionUser(request))) {
     return errorResponse('UNAUTHENTICATED', 'Authentication required.', 401, request);
   }
 
@@ -34,11 +34,11 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   const parsed = updateBookSchema.safeParse(await readJson(request));
   if (!parsed.success) return validationError(parsed.error, request);
 
-  const db = getDb();
-  if (!getBookById(db, id)) {
+  const db = await getDb();
+  if (!(await getBookById(db, id))) {
     return errorResponse('BOOK_NOT_FOUND', 'Book not found.', 404, request);
   }
-  if (parsed.data.isbn && isbnExists(db, parsed.data.isbn, id)) {
+  if (parsed.data.isbn && (await isbnExists(db, parsed.data.isbn, id))) {
     return errorResponse(
       'ISBN_ALREADY_EXISTS',
       'A book with this ISBN already exists.',
@@ -48,7 +48,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 
   try {
-    const book = updateBook(db, id, parsed.data);
+    const book = await updateBook(db, id, parsed.data);
     if (!book) return errorResponse('BOOK_NOT_FOUND', 'Book not found.', 404, request);
     return jsonResponse({ book }, 200, request);
   } catch (error) {
@@ -65,12 +65,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
-  if (!getSessionUser(request)) {
+  if (!(await getSessionUser(request))) {
     return errorResponse('UNAUTHENTICATED', 'Authentication required.', 401, request);
   }
 
   const { id } = await context.params;
-  const deleted = deleteBook(getDb(), id);
+  const deleted = await deleteBook(await getDb(), id);
   if (!deleted) return errorResponse('BOOK_NOT_FOUND', 'Book not found.', 404, request);
   return withCors(new NextResponse(null, { status: 204 }), request);
 }
